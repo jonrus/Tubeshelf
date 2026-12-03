@@ -11,7 +11,7 @@ so `bun run fallow` reproduces the 6 failures, then fix them.
   `git diff --stat` shows only `package.json` and `bun.lock` changed, and `bun run fallow`
   fails with exactly the 6 unused-type-export findings listed in the spec.
 
-- [ ] 2. Un-export the 6 types — remove only the `export` keyword (keep the type and all its
+- [x] 2. Un-export the 6 types — remove only the `export` keyword (keep the type and all its
   uses) from: `ResolveChannelInputResult` (`src/lib/channel-resolve.ts`), `ShutdownDeps`
   (`src/lib/shutdown.ts`), `UpsertSubscriptionResult` (`src/lib/subscribe.ts`),
   `FetchVideoDurationsResult` (`src/lib/youtube-api.ts`), `QueueRow`

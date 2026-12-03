@@ -16,7 +16,7 @@ type VideoStatus = (typeof videos.$inferSelect)["status"];
 
 type QueueListView = "queue" | "continue-watching" | "watched";
 
-export type QueueRow = {
+type QueueRow = {
   id: number;
   youtubeVideoId: string;
   title: string;

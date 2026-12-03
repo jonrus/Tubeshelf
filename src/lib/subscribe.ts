@@ -7,7 +7,7 @@ import { fetchChannelFeed } from "./rss";
 type YoutubeChannelRow = typeof youtubeChannels.$inferSelect;
 type SubscriptionRow = typeof subscriptions.$inferSelect;
 
-export type UpsertSubscriptionResult =
+type UpsertSubscriptionResult =
   | { outcome: "already-subscribed" }
   | { outcome: "reactivated"; subscription: SubscriptionRow }
   | { outcome: "created"; subscription: SubscriptionRow };
