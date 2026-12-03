@@ -28,7 +28,7 @@
     "drizzle-kit": "^0.31.11",
     "fallow": "^3.46.0",
     "htmx.org": "2.0.11",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
