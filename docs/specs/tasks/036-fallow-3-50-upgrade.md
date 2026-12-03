@@ -20,7 +20,7 @@ so `bun run fallow` reproduces the 6 failures, then fix them.
   exits 0 (the duplicate-code warnings may still print) and `bunx tsc --noEmit` is clean
   (no `TS4xxx` private-name errors; if any appear, stop and report rather than re-exporting).
 
-- [ ] 3. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
+- [x] 3. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
   `bun run lint`, `bunx tsc --noEmit`, and `bun run fallow` clean across the repo; set
   `docs/specs/036-fallow-3-50-upgrade.md` frontmatter to `status: implemented`. Draft the PR
   (summary + test plan; note it supersedes Dependabot PR #66, which should auto-close after
