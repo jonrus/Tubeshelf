@@ -19,7 +19,7 @@ const BAD_KEY_REASONS_400 = new Set([
 const FETCH_TIMEOUT_MS = 5_000;
 const VIDEOS_LIST_URL = "https://www.googleapis.com/youtube/v3/videos";
 
-export type FetchVideoDurationsResult = {
+type FetchVideoDurationsResult = {
   durations: Map<string, number>;
   // Every item id present in a successful response, whether or not its
   // duration parsed — lets callers tell "returned, unresolved" from "omitted".

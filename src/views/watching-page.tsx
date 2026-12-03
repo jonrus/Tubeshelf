@@ -48,7 +48,7 @@ export const WatchStatusBadge: FC<{ status: VideoStatus; oob?: boolean }> = (
   </span>
 );
 
-export type WatchingPageProps = {
+type WatchingPageProps = {
   id: number;
   youtubeVideoId: string;
   title: string;

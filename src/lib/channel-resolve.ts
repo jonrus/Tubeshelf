@@ -13,7 +13,7 @@ const URL_PATH_PATTERN = new RegExp(
 const CANONICAL_LINK_PATTERN =
   /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[a-zA-Z0-9_-]{22})"/;
 
-export type ResolveChannelInputResult =
+type ResolveChannelInputResult =
   | { ok: true; channelId: string; rssUrl: string }
   | { ok: false; reason: "unrecognized" }
   | { ok: false; reason: "resolve-failed" };

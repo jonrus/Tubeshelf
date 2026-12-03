@@ -1,6 +1,6 @@
 import { logger } from "./logger";
 
-export type ShutdownDeps = {
+type ShutdownDeps = {
   server: { stop(): Promise<void> };
   schedulerTimer: Timer;
   waitForSchedulerIdle: () => Promise<void>;
