@@ -5,7 +5,7 @@ Generated: 2026-12-03
 All commands run via `devcontainer exec` (see CLAUDE.md). Order matters: bump fallow first
 so `bun run fallow` reproduces the 6 failures, then fix them.
 
-- [ ] 1. Bump fallow — in `package.json` change `fallow` in `devDependencies` from `^3.46.0`
+- [x] 1. Bump fallow — in `package.json` change `fallow` in `devDependencies` from `^3.46.0`
   to `^3.50.0`, then run `bun install` in the devcontainer to regenerate `bun.lock`. — done
   when: `bunx fallow --version` prints `3.50.0` (or higher within `^3.50.0`),
   `git diff --stat` shows only `package.json` and `bun.lock` changed, and `bun run fallow`
