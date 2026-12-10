@@ -24,7 +24,7 @@
     "@biomejs/biome": "^2.6.10",
     "@tailwindcss/cli": "^4.3.5",
     "bun-types": "^1.4.5",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "drizzle-kit": "^0.31.11",
     "fallow": "^3.50.0",
     "htmx.org": "2.0.11",
