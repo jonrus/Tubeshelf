@@ -67,13 +67,14 @@ failure after the bump is attributable to v5 itself.
   `/logout` without Origin and with a foreign Origin both 403 (`csrfCheck`). Logout with a
   valid Origin 302 and `session=; Max-Age=0`; `/queue` afterwards 302. Dev server stopped.
 
-- [ ] 6. [user] Manual verification in a browser — with the dev server running
+- [x] 6. [user] Manual verification in a browser — with the dev server running
   (`devcontainer exec --docker-path podman --workspace-folder . bun run dev`, open
   http://localhost:3000 via the editor's forwarded port), log in as `admin` /
   `dev-password-change-me`; check: HTMX partial swaps on /categories, /ignore-rules,
   /queue and the subscribe form on /channels; logout then login again; page styling and
   icons load; server output shows no errors. Report back. — done when: the user confirms
   all of these work.
+  Note: user confirmed all browser checks passed (2026-12-16).
 
 - [ ] 7. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
   `bun run lint`, `bunx tsc --noEmit`, and `bun run fallow` clean across the repo; set
