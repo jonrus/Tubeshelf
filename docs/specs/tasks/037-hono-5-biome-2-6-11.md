@@ -47,7 +47,7 @@ failure after the bump is attributable to v5 itself.
   Note: `bun run lint` clean on Biome 2.6.11; only `src/routes/channels.tsx` changed (the
   `CategoryResolution` union collapsed to one line); no other source files touched.
 
-- [ ] 5. Manual verification, Claude-performed — start the dev server in the container, run
+- [x] 5. Manual verification, Claude-performed — start the dev server in the container, run
   `scripts/dev-login.sh` (cookie jar at `/tmp/tubeshelf-dev-cookies.txt`), and curl from
   inside the container: login sets the session cookie; `/queue`, `/continue-watching`,
   `/channels`, `/categories`, `/ignore-rules` return 200 with the cookie and redirect to
@@ -58,6 +58,14 @@ failure after the bump is attributable to v5 itself.
   responds; logout clears the cookie. Stop the dev server afterwards (PID scan per
   CLAUDE.md). — done when: every check matches expectations, with results noted under this
   step.
+
+  Note: all checks matched on hono 5.0.3. Login 302 and sets `session` cookie; `/queue`,
+  `/continue-watching`, `/channels`, `/categories`, `/ignore-rules` 200 with cookie, 302 to
+  `/login?from=...` without. `/manifest.json` (application/json), `/icons/icon-192.png`
+  (image/png), `/css/tailwind.css` (text/css), `/js/app.js` (text/javascript), `/healthz`
+  all 200. `--path-as-is /js/../../package.json` returned 302 (to login, not 200). POST
+  `/logout` without Origin and with a foreign Origin both 403 (`csrfCheck`). Logout with a
+  valid Origin 302 and `session=; Max-Age=0`; `/queue` afterwards 302. Dev server stopped.
 
 - [ ] 6. [user] Manual verification in a browser — with the dev server running
   (`devcontainer exec --docker-path podman --workspace-folder . bun run dev`, open
