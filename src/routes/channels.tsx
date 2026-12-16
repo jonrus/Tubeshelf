@@ -25,8 +25,7 @@ import {
 import { SubscriptionList } from "../views/subscription-list";
 
 type CategoryResolution =
-  | { ok: true; categoryId: number }
-  | { ok: false; error: string };
+  { ok: true; categoryId: number } | { ok: false; error: string };
 
 function resolveCategoryId(categoryIdRaw: string): CategoryResolution {
   if (categoryIdRaw === "") {
