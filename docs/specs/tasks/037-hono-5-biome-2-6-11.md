@@ -76,7 +76,7 @@ failure after the bump is attributable to v5 itself.
   all of these work.
   Note: user confirmed all browser checks passed (2026-12-16).
 
-- [ ] 7. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
+- [x] 7. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
   `bun run lint`, `bunx tsc --noEmit`, and `bun run fallow` clean across the repo; set
   `docs/specs/037-hono-5-biome-2-6-11.md` frontmatter to `status: implemented`. Draft the
   PR (summary + test plan; note it supersedes Dependabot PRs #72 and #74, which should
