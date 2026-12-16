@@ -26,12 +26,15 @@ failure after the bump is attributable to v5 itself.
   Note: resolved hono 5.0.3; `bun install --frozen-lockfile` succeeds. `bunx tsc --noEmit`
   clean (no errors) and `bun test` 369 pass / 0 fail on hono 5, so step 3 has nothing to fix.
 
-- [ ] 3. Fix v5 fallout — resolve whatever step 2's `bunx tsc --noEmit` / `bun test` report
+- [x] 3. Fix v5 fallout — resolve whatever step 2's `bunx tsc --noEmit` / `bun test` report
   (spec "v5 behaviour changes": `c.req.query()` possibly `undefined`, non-`Error` throws
   going to `onError`, `c.json()` on non-serializable values, JSX attribute types now
   `T | SignalLike<T>`). Minimal fixes only: narrow types, don't restructure; no new hono 5
   features. If step 2 reported nothing, mark this step done with a note saying so. — done
   when: `bunx tsc --noEmit` and `bun test` are clean.
+
+  Note: nothing to fix. Step 2 reported no failures; re-ran `bunx tsc --noEmit` (clean) and
+  `bun test` (369 pass / 0 fail) on hono 5.0.3.
 
 - [ ] 4. Bump Biome and apply the formatter fix — in `package.json` change
   `@biomejs/biome` from `^2.6.10` to `^2.6.11`, run `bun install`, then
