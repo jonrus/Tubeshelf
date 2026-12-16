@@ -16,12 +16,15 @@ failure after the bump is attributable to v5 itself.
   nothing, and `git diff --stat` shows only `package.json`, `bun.lock`, `src/app.ts` (plus
   any other swapped file).
 
-- [ ] 2. Bump hono to 5 — in `package.json` change `hono` from `^4.13.23` to `^5.0.2`, run
+- [x] 2. Bump hono to 5 — in `package.json` change `hono` from `^4.13.23` to `^5.0.2`, run
   `bun install` to regenerate `bun.lock`, then `bun install --frozen-lockfile` to confirm
   it mirrors the Dockerfile/CI. Record the resolved hono version (expected 5.0.3) in a note
   under this step. Do not fix failures yet. — done when: `bunx tsc --noEmit` and `bun test`
   have been run and their failures (if any) are listed in a note under this step;
   `--frozen-lockfile` succeeds.
+
+  Note: resolved hono 5.0.3; `bun install --frozen-lockfile` succeeds. `bunx tsc --noEmit`
+  clean (no errors) and `bun test` 369 pass / 0 fail on hono 5, so step 3 has nothing to fix.
 
 - [ ] 3. Fix v5 fallout — resolve whatever step 2's `bunx tsc --noEmit` / `bun test` report
   (spec "v5 behaviour changes": `c.req.query()` possibly `undefined`, non-`Error` throws
