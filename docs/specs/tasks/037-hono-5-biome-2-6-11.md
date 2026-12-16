@@ -36,13 +36,16 @@ failure after the bump is attributable to v5 itself.
   Note: nothing to fix. Step 2 reported no failures; re-ran `bunx tsc --noEmit` (clean) and
   `bun test` (369 pass / 0 fail) on hono 5.0.3.
 
-- [ ] 4. Bump Biome and apply the formatter fix — in `package.json` change
+- [x] 4. Bump Biome and apply the formatter fix — in `package.json` change
   `@biomejs/biome` from `^2.6.10` to `^2.6.11`, run `bun install`, then
   `bun run lint:fix`. Expected diff: the `CategoryResolution` union in
   `src/routes/channels.tsx:27` collapsing to one line. Do not change `biome.json` unless
   2.6.11 demonstrably requires it. — done when: `bun run lint` is clean and
   `git diff` of source files (excluding `package.json`/`bun.lock`) from this step is
   formatting-only; list any file other than `src/routes/channels.tsx` that changed in a note.
+
+  Note: `bun run lint` clean on Biome 2.6.11; only `src/routes/channels.tsx` changed (the
+  `CategoryResolution` union collapsed to one line); no other source files touched.
 
 - [ ] 5. Manual verification, Claude-performed — start the dev server in the container, run
   `scripts/dev-login.sh` (cookie jar at `/tmp/tubeshelf-dev-cookies.txt`), and curl from
