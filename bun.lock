@@ -5,6 +5,7 @@
     "": {
       "name": "tubeshelf",
       "dependencies": {
+        "@hono/bun": "^1.0.2",
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.23",
       },
@@ -123,6 +124,8 @@
     "@fallow-cli/win32-arm64-msvc": ["@fallow-cli/win32-arm64-msvc@3.57.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-f2YWvY4dh6E1eDCQDm41KH8Eb+cCAy3c7xm8TOebjpd1dR1AYIqe55rT6veOgMFlWeW8Fh12t5NInNO/uTp9Zw=="],
 
     "@fallow-cli/win32-x64-msvc": ["@fallow-cli/win32-x64-msvc@3.57.0", "", { "os": "win32", "cpu": "x64" }, "sha512-dDjEsZXuPWPiLy+yuujX/ODo1Hy2FVn0SSoIFW6K5Crv/BjswRBW3M8drnB4cdckCnQWMVm0wakOuP5az0RtEQ=="],
+
+    "@hono/bun": ["@hono/bun@1.0.2", "", { "peerDependencies": { "hono": ">=4.13.9 || ^5.0.0-0" } }, "sha512-wV4w6qoFTao3I9OJlETl3m7mWAcNNjfmuR7COdjVMBx9hxPlkys6nth2tdPealOiIbUOVV3VG+Xi1JZa2KkUlg=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

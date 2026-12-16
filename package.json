@@ -33,6 +33,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.2",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23"
   },

@@ -7,7 +7,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md). Run
 current. Order matters: swap the adapter while still on hono 4.x, then bump hono, so any
 failure after the bump is attributable to v5 itself.
 
-- [ ] 1. Add `@hono/bun` and swap the import (still on hono 4.x) — run `bun add @hono/bun`
+- [x] 1. Add `@hono/bun` and swap the import (still on hono 4.x) — run `bun add @hono/bun`
   in the devcontainer (do not touch the `hono` version yet), then in `src/app.ts` change
   `import { serveStatic } from "hono/bun";` to `import { serveStatic } from "@hono/bun";`
   (keep Biome's import ordering; run `bun run lint:fix` if it complains). Grep `src` and
