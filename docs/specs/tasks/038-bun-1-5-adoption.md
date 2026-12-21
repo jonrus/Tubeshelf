@@ -40,7 +40,7 @@ over, then Dockerfile, then the evaluations.
   type mismatch in `test/app.test.ts` (TS2322). (d) `package.json` has no `check` script, so
   `bun check` runs the built-in. `git status` clean afterwards. Gate switch in step 3 is OK.
 
-- [ ] 3. Switch the gate to `bun check` — replace `bunx tsc --noEmit` with `bun check` in:
+- [x] 3. Switch the gate to `bun check` — replace `bunx tsc --noEmit` with `bun check` in:
   `.github/workflows/pr.yml` (the `typecheck` job's last step; keep the job name `typecheck`
   and the preceding `bun install --frozen-lockfile`), `CONTRIBUTING.md` ("Running checks
   locally" block), `.github/pull_request_template.md` (checkbox becomes

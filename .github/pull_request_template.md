@@ -3,5 +3,5 @@
 ## Checklist
 - [ ] `bun test` passes
 - [ ] `bun run lint` passes
-- [ ] `bunx tsc --noEmit` passes
+- [ ] `bun check` passes
 - [ ] `bun run fallow` passes
