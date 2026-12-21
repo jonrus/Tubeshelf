@@ -111,7 +111,7 @@ over, then Dockerfile, then the evaluations.
   adopted; no code changes. The spec's "Design -> `bun fmt` investigation" paragraph is the
   complete fmt record (107 files, scoping, config caveats); no separate doc needed.
 
-- [ ] 7. Manual end-to-end verification (Claude performs directly) — in the devcontainer:
+- [x] 7. Manual end-to-end verification (Claude performs directly) — in the devcontainer:
   (a) start a fresh DB (throwaway `DATABASE_PATH`/equivalent env from
   `.devcontainer/devcontainer.json`, or delete the dev DB only if it is disposable; inspect
   first) and run the app so drizzle migrations apply on SQLite 3.54.1; check tables exist
@@ -124,6 +124,14 @@ over, then Dockerfile, then the evaluations.
   (e) stop the dev server by PID per CLAUDE.md and delete any temp scripts/rows. — done
   when: all checks match expectations, with results noted here. No browser check is needed
   (no UI changes).
+  Note: (a) Throwaway DB via `DB_FILE_NAME=/tmp/v038/t.db` (dev DB untouched): migrations
+  applied on SQLite 3.54.1; tables present: categories, ignore_rules, sessions, subscriptions,
+  users, videos, youtube_channels (+ `__drizzle_migrations`, `sqlite_sequence`). (b)
+  `bun run dev:server` started cleanly; `/healthz` 200. (c) `dev-login.sh` ok; `/queue` 200,
+  `/channels` 200. (d) A temp script ran `buildApp()` plus a throwing `/boom` route under
+  `Bun.serve` (authenticated): got Hono's `onError` plain-text `500` and the app's logger
+  line, not Bun's dev error page. (e) Servers stopped by PID; temp scripts, DB and cookie
+  jar deleted; `git status` clean apart from this note.
 
 - [ ] 8. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
   `bun run lint`, `bun check`, and `bun run fallow` clean across the repo; set
