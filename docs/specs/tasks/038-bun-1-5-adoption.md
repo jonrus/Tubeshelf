@@ -19,7 +19,7 @@ over, then Dockerfile, then the evaluations.
   Note: bun-types 1.4.5 -> 1.5.0 (container Bun 1.5.0); 369 pass, lint and tsc clean,
   `--frozen-lockfile` ok, diff only `package.json` + `bun.lock`; no type fixes needed.
 
-- [ ] 2. Prove `bun check` can be the typecheck gate — (a) run `bun check` clean (expect 74
+- [x] 2. Prove `bun check` can be the typecheck gate — (a) run `bun check` clean (expect 74
   files, exit 0); (b) compare coverage with `bunx tsc --noEmit --listFilesOnly` filtered to
   project files (non-`node_modules`), confirming `src/`, `test/` and `scripts/` files are all
   covered by `bun check`; (c) introduce deliberate errors, one at a time, and confirm
@@ -31,6 +31,14 @@ over, then Dockerfile, then the evaluations.
   of a–d are noted under this step, all deliberate errors are reverted, and `git status`
   shows no source changes. If `bun check` fails any of these, stop, record why, and leave
   the gate on `bunx tsc --noEmit` (skip step 3's replacements and tell the user).
+  Note: (a) `bun check` exit 0, "No type errors in 74 files". (b) `tsc --listFilesOnly`
+  minus `node_modules` = 74 project files (43 `src`, 27 `test`, 1 `scripts`, `drizzle.config.ts`,
+  2 `public/js`), matching `bun check`'s 74 count. (c) each deliberate error made `bun check`
+  exit 1 with the expected TS error, reverted after each: type mismatch in `src/lib/auth.ts`
+  (TS2322); `const x: string = arr[0]` on `string[]` (TS2322 `string | undefined`);
+  `.tsx` bad JSX props in `src/routes/auth.tsx` (2x TS2322, so `jsxImportSource` works);
+  type mismatch in `test/app.test.ts` (TS2322). (d) `package.json` has no `check` script, so
+  `bun check` runs the built-in. `git status` clean afterwards. Gate switch in step 3 is OK.
 
 - [ ] 3. Switch the gate to `bun check` — replace `bunx tsc --noEmit` with `bun check` in:
   `.github/workflows/pr.yml` (the `typecheck` job's last step; keep the job name `typecheck`
