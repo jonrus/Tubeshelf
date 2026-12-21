@@ -74,7 +74,7 @@ over, then Dockerfile, then the evaluations.
   invalidated exactly when `install` is; splitting it adds a layer per stage with no
   cache-hit gain. No measurable benefit, so no change and no rebuild of a modified variant.
 
-- [ ] 5. Evaluate `bun test --parallel` and `bun test --check` — run `bun test` (serial)
+- [x] 5. Evaluate `bun test --parallel` and `bun test --check` — run `bun test` (serial)
   3 times and `bun test --parallel` at least 3 times, noting wall-clock for each and any
   failures; run `--parallel` at least once in a fresh container (`podman stop` the
   container, rerun `devcontainer up`, then run) so shared-state flakiness surfaces. Check
@@ -84,6 +84,15 @@ over, then Dockerfile, then the evaluations.
   adopt `--check` only if it fully replaces `bun check`. — done when: measurements and an
   adopted/not-adopted decision for each flag are recorded in a note here (expected default:
   `--check` not adopted), and any adopted change is applied with `bun test` clean.
+  Note: Serial `bun test` x3: 4.8s, 5.0s, 4.5s (369 pass each). `bun test --parallel` x3:
+  2.14s, 2.13s, 2.15s, plus 2 more in a fresh container (after `podman stop` + `up`): 2.14s,
+  2.19s; all 5 runs 369 pass, 0 fail, no flakiness. `--parallel` NOT adopted: it is a clean
+  ~2.2x speedup but only ~2.7s absolute on a ~5s suite, CI's `bun test` runner core count is
+  unknown (gain likely smaller, isolation risk unmeasured there), and `package.json`/CI
+  needing no change keeps the diff minimal; revisit if the suite grows. `--check` NOT
+  adopted: it type-checks only the test files and what they import, so it would not cover
+  `scripts/`, `drizzle.config.ts` or `public/js` that `bun check` covers (74 files); it is
+  not a full replacement. Tree unchanged except this note.
 
 - [ ] 6. Look for other real-fit 1.5 APIs and record the `bun fmt` findings — skim the
   1.5.0 release notes (https://bun.com/blog/release-notes/bun-v1.5.0) against
