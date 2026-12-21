@@ -50,7 +50,7 @@ over, then Dockerfile, then the evaluations.
   devDependency. — done when: `grep -rn "tsc --noEmit" .github CONTRIBUTING.md CLAUDE.md`
   returns nothing, `bun check` is clean, and `git diff --stat` shows only those four files.
 
-- [ ] 4. Dockerfile `bun pm fetch` layering (gated on measured benefit) — first measure the
+- [x] 4. Dockerfile `bun pm fetch` layering (gated on measured benefit) — first measure the
   baseline: with podman, `podman build -t tubeshelf-base .` from a clean cache, then
   a source-only change (touch a file under `src/`) rebuild, then a rebuild after changing
   `bun.lock` only in a trivial way if feasible; note times and which layers were cached.
@@ -65,6 +65,14 @@ over, then Dockerfile, then the evaluations.
   — done when: either the Dockerfile is changed and measurements show a real benefit with
   the build passing, or the Dockerfile is left unchanged (revert any edits) with the reason
   recorded in a note here. If the benefit is marginal, prefer leaving it unchanged.
+  Note: Dockerfile left unchanged. Baseline (podman 6.2.1, built from a temp copy with
+  `docker.io/` prefixed on `FROM` because podman can't resolve short names without a TTY):
+  cold build 25.8s; no-change rebuild 3.5s (all layers cached); source-only change (`src/`
+  edit) 5.4s with both `bun install` layers cached (build stage reruns only `COPY . .` +
+  `css:build`). Source-only changes already reuse the install layers. A `bun pm fetch` layer
+  is keyed on the same inputs (`package.json` + `bun.lock`) as `bun install`, so it is
+  invalidated exactly when `install` is; splitting it adds a layer per stage with no
+  cache-hit gain. No measurable benefit, so no change and no rebuild of a modified variant.
 
 - [ ] 5. Evaluate `bun test --parallel` and `bun test --check` — run `bun test` (serial)
   3 times and `bun test --parallel` at least 3 times, noting wall-clock for each and any
