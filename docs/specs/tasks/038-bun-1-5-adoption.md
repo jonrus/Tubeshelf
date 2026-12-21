@@ -94,13 +94,22 @@ over, then Dockerfile, then the evaluations.
   `scripts/`, `drizzle.config.ts` or `public/js` that `bun check` covers (74 files); it is
   not a full replacement. Tree unchanged except this note.
 
-- [ ] 6. Look for other real-fit 1.5 APIs and record the `bun fmt` findings — skim the
+- [x] 6. Look for other real-fit 1.5 APIs and record the `bun fmt` findings — skim the
   1.5.0 release notes (https://bun.com/blog/release-notes/bun-v1.5.0) against
   `src/db`, `src/index.ts` and the test setup for an actual use of new features (e.g.
   `bun:sqlite` `db.function`/hooks); adopt only with a concrete use. Confirm the spec's
   "Design → `bun fmt` investigation" paragraph is the complete record of the fmt findings
   (no separate doc needed). — done when: a note here states what was considered and that
   nothing was adopted (or what was adopted, with `bun test` clean).
+  Note: Considered against the 1.5.0 release notes: `bun:sqlite` `db.function`/`db.aggregate`
+  and `onInsert`/`onUpdate`/`onDelete` hooks (`src/db/client.ts` only sets two PRAGMAs and
+  hands the handle to drizzle; no SQL-callable JS functions or row-change hooks are needed);
+  `Bun.serve` HTTP/2, WebSocket backpressure (`src/index.ts` is plain HTTP `fetch: app.fetch`,
+  no TLS or WebSockets); `bun test` vitest-compat, jsdom/happy-dom, `--isolate=modules`,
+  `--files-from` (suite is already ~5s with no DOM tests; `--parallel` was evaluated in step 5);
+  `Promise.allKeyed()` and `bun compile` (the latter is the out-of-scope AOT handoff). Nothing
+  adopted; no code changes. The spec's "Design -> `bun fmt` investigation" paragraph is the
+  complete fmt record (107 files, scoping, config caveats); no separate doc needed.
 
 - [ ] 7. Manual end-to-end verification (Claude performs directly) — in the devcontainer:
   (a) start a fresh DB (throwaway `DATABASE_PATH`/equivalent env from
