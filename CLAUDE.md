@@ -101,7 +101,7 @@ even from the owner. One branch and PR per spec.
 ### Final verification
 
 Every spec's final task-file step (and its manual-verification section, if any) must run
-all four of `bun test`, `bun run lint`, `bunx tsc --noEmit`, **and `bun run fallow`**
+all four of `bun test`, `bun run lint`, `bun check`, **and `bun run fallow`**
 clean across the repo. `test`/`lint` don't type-check, and `fallow` catches cross-file dead
 code and duplication; skipping any of them lets problems sit unnoticed for several specs.
 

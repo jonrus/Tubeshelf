@@ -30,7 +30,7 @@ This project uses Spec-Driven Development — see `CLAUDE.md` at the repo root.
 ```
 bun test
 bun run lint
-bunx tsc --noEmit
+bun check
 bun run fallow
 ```
 (Run these inside the devcontainer.)
