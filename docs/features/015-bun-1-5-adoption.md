@@ -1,5 +1,6 @@
 ---
-status: refined
+status: promoted
+promoted_to: docs/specs/038-bun-1-5-adoption.md
 created: 2026-12-21
 ---
 
