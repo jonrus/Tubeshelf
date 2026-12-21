@@ -9,13 +9,15 @@ All commands run via `devcontainer exec` (see CLAUDE.md). Run
 notes under the relevant step. Order: bump types, prove `bun check`, then switch the gate
 over, then Dockerfile, then the evaluations.
 
-- [ ] 1. Bump `bun-types` — run `bun update bun-types` in the devcontainer so `package.json`
+- [x] 1. Bump `bun-types` — run `bun update bun-types` in the devcontainer so `package.json`
   reads `"bun-types": "^1.5.0"` (edit by hand and `bun install` if `update` doesn't move the
   range) and `bun.lock` is regenerated; keep `tsconfig.json`'s `types: ["bun-types"]`
   unchanged unless it breaks. Then run `bun install --frozen-lockfile` to confirm it mirrors
   CI/Docker. — done when: `bun test` (expect 369 pass), `bun run lint` and `bunx tsc --noEmit`
   are clean with the new types, `--frozen-lockfile` succeeds, and `git diff --stat` shows
   only `package.json` and `bun.lock` (plus any file needing a type fix, noted here).
+  Note: bun-types 1.4.5 -> 1.5.0 (container Bun 1.5.0); 369 pass, lint and tsc clean,
+  `--frozen-lockfile` ok, diff only `package.json` + `bun.lock`; no type fixes needed.
 
 - [ ] 2. Prove `bun check` can be the typecheck gate — (a) run `bun check` clean (expect 74
   files, exit 0); (b) compare coverage with `bunx tsc --noEmit --listFilesOnly` filtered to
