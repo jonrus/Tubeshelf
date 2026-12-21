@@ -133,7 +133,7 @@ over, then Dockerfile, then the evaluations.
   line, not Bun's dev error page. (e) Servers stopped by PID; temp scripts, DB and cookie
   jar deleted; `git status` clean apart from this note.
 
-- [ ] 8. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
+- [x] 8. [push] Final verification, flip spec to implemented, open the PR — run `bun test`,
   `bun run lint`, `bun check`, and `bun run fallow` clean across the repo; set
   `docs/specs/038-bun-1-5-adoption.md` frontmatter to `status: implemented`. Draft the PR
   (summary + test plan; mention the Dockerfile outcome and `--parallel`/`--check`
