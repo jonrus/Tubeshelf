@@ -146,7 +146,9 @@ read every video of every subscribed channel, watched ones included. With `statu
 - queue cursor pages, continue-watching, watched, ignored and the single-status nav counts
   keep their current plans. That is expected.
 
-Re-run these plans after generating the migration.
+~~Re-run these plans after generating the migration.~~ Confirmed 2026-12-30: the plans match
+the list above (details under step 9 of the task file). On queue cursor pages the access to
+`videos` is unchanged, though the two lookups after it swapped order.
 
 ### 9. HTMX error feedback
 

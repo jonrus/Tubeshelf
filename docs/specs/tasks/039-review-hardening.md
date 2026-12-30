@@ -76,7 +76,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   Tests in `test/lib/rss.test.ts`: exactly one warn for non-2xx, network error and a
   titleless document. — done when: tests pass.
 
-- [ ] 9. Index on `videos` (item 8) — in `src/db/schema.ts` add
+- [x] 9. Index on `videos` (item 8) — in `src/db/schema.ts` add
   `index("videos_channel_status_published_idx").on(t.channelId, t.status, t.publishedAt)`,
   then `bun run db:generate` and commit the new `drizzle/` files (the SQL must be a single
   `CREATE INDEX`). Then check plans: a throwaway script migrates a `:memory:` DB and runs
@@ -88,6 +88,18 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   Expected results are listed in item 8. Delete the script. — done when: the migration
   exists, tests pass, and the observed plans are noted under this step. If a plan differs
   from item 8, stop and tell the user.
+
+  Observed (2026-12-30, `:memory:` DB, SQL captured from the running code, before and
+  after `drizzle/0007_green_fixer.sql`):
+  - Uncursored queue (newest, oldest, category), queue count, category count and the
+    `/channels` per-channel count: `videos_channel_status_published_idx (channel_id=? AND
+    status=?)` (was `videos_status_created_idx`).
+  - Newest-video lookup: `videos_channel_status_published_idx (channel_id=?)` plus a temp
+    B-tree for the sort (was `SCAN videos`).
+  - Queue cursor pages: still `MULTI-INDEX OR` on `videos_status_published_idx`; only the
+    order of the two later lookups (`youtube_channels`, `subscriptions`) swapped.
+  - Continue-watching, watched, ignored (each with and without a cursor) and the
+    single-status nav counts: unchanged.
 
 - [ ] 10. HTMX error banner (item 9, "Banner") — in `src/views/layout.tsx`, add a banner
   with `role="alert"`, the `hidden` attribute, `fixed` positioning, a z-index above `z-50`,

@@ -1,0 +1,1 @@
+CREATE INDEX `videos_channel_status_published_idx` ON `videos` (`channel_id`,`status`,`published_at`);

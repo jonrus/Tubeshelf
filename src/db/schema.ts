@@ -140,6 +140,11 @@ export const videos = sqliteTable(
     index("videos_status_published_idx").on(t.status, t.publishedAt, t.id),
     index("videos_status_watched_idx").on(t.status, t.watchedAt, t.id),
     index("videos_status_created_idx").on(t.status, t.createdAt, t.id),
+    index("videos_channel_status_published_idx").on(
+      t.channelId,
+      t.status,
+      t.publishedAt,
+    ),
   ],
 );
 
