@@ -364,3 +364,67 @@ test('attemptLogin reports reason "invalid" for unknown users and wrong password
     reason: "locked",
   });
 });
+
+async function gateUser(username: string, password: string): Promise<void> {
+  db.insert(users)
+    .values({ username, passwordHash: await hashPassword(password) })
+    .run();
+}
+
+test("attemptLogin evaluates only one of many concurrent attempts for a username; the rest are busy", async () => {
+  const username = "gate-concurrent-user";
+  const password = "gate-concurrent-password";
+  await gateUser(username, password);
+  const verifySpy = spyOn(Bun.password, "verify");
+  try {
+    const guesses = [...Array(20).fill("wrong"), password];
+    const results = await Promise.all(
+      guesses.map((guess) => attemptLogin(username, guess)),
+    );
+
+    expect(verifySpy).toHaveBeenCalledTimes(1);
+    expect(results[0]).toEqual({ ok: false, reason: "invalid" });
+    for (const result of results.slice(1)) {
+      expect(result).toEqual({ ok: false, reason: "busy" });
+    }
+  } finally {
+    verifySpy.mockRestore();
+  }
+});
+
+test("attemptLogin releases the gate after a success, a failure and a thrown verify", async () => {
+  const username = "gate-release-user";
+  const password = "gate-release-password";
+  await gateUser(username, password);
+
+  expect((await attemptLogin(username, password)).ok).toBe(true);
+  expect(await attemptLogin(username, "wrong")).toEqual({
+    ok: false,
+    reason: "invalid",
+  });
+
+  const verifySpy = spyOn(Bun.password, "verify").mockImplementation(() =>
+    Promise.reject(new Error("verify failed")),
+  );
+  try {
+    await expect(attemptLogin(username, password)).rejects.toThrow(
+      "verify failed",
+    );
+  } finally {
+    verifySpy.mockRestore();
+  }
+
+  expect((await attemptLogin(username, password)).ok).toBe(true);
+});
+
+test("attemptLogin gates unknown usernames too", async () => {
+  const results = await Promise.all([
+    attemptLogin("gate-unknown-user", "a"),
+    attemptLogin("gate-unknown-user", "b"),
+  ]);
+
+  expect(results).toEqual([
+    { ok: false, reason: "invalid" },
+    { ok: false, reason: "busy" },
+  ]);
+});

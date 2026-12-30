@@ -11,6 +11,12 @@ import {
 } from "../lib/auth";
 import { LoginPage } from "../views/login-page";
 
+const LOGIN_ERRORS = {
+  invalid: "Invalid username or password.",
+  locked: "Too many attempts, try again later.",
+  busy: "Another sign-in is in progress, try again.",
+};
+
 export const authRoute = new Hono();
 
 authRoute.use("*", csrfCheck);
@@ -31,10 +37,7 @@ authRoute.post("/login", async (c) => {
 
   const result = await attemptLogin(username, password);
   if (!result.ok) {
-    const error =
-      result.reason === "locked"
-        ? "Too many attempts, try again later."
-        : "Invalid username or password.";
+    const error = LOGIN_ERRORS[result.reason];
     return c.html(<LoginPage from={from} error={error} />, 401);
   }
 

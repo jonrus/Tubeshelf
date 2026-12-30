@@ -111,24 +111,45 @@ export async function ensureAdminPassword(): Promise<void> {
   );
 }
 
+// Usernames with a password check in progress. Without this, every request that
+// arrives before the fifth failure is recorded would get its password tested.
+const checksInProgress = new Set<string>();
+
+type LoginResult =
+  | { ok: true; userId: number }
+  | { ok: false; reason: "invalid" | "locked" | "busy" };
+
 export async function attemptLogin(
   username: string,
   password: string,
-): Promise<
-  { ok: true; userId: number } | { ok: false; reason: "invalid" | "locked" }
-> {
+): Promise<LoginResult> {
   const user = db
     .select()
     .from(users)
     .where(eq(users.username, username))
     .get();
+  if (user?.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+    return { ok: false, reason: "locked" };
+  }
+
+  // No `await` may come before this `add`, or two requests could both pass.
+  // Unknown usernames are gated too, so "busy" doesn't reveal which exist.
+  if (checksInProgress.has(username)) return { ok: false, reason: "busy" };
+  checksInProgress.add(username);
+  try {
+    return await checkPassword(user, password);
+  } finally {
+    checksInProgress.delete(username);
+  }
+}
+
+async function checkPassword(
+  user: typeof users.$inferSelect | undefined,
+  password: string,
+): Promise<LoginResult> {
   if (!user) {
     await verifyPassword(password, DUMMY_PASSWORD_HASH);
     return { ok: false, reason: "invalid" };
-  }
-
-  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
-    return { ok: false, reason: "locked" };
   }
 
   const passwordOk = user.passwordHash
@@ -141,11 +162,6 @@ export async function attemptLogin(
       .where(eq(users.id, user.id))
       .run();
     return { ok: true, userId: user.id };
-  }
-
-  const fresh = db.select().from(users).where(eq(users.id, user.id)).get();
-  if (fresh?.lockedUntil && fresh.lockedUntil.getTime() > Date.now()) {
-    return { ok: false, reason: "locked" };
   }
 
   const lockedUntilSeconds = Math.floor(

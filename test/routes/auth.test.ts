@@ -318,3 +318,19 @@ test("an unauthenticated GET to a gated route redirects to /login", async () => 
   expect(res.status).toBe(302);
   expect(res.headers.get("location")).toBe("/login?from=%2Fqueue");
 });
+
+test("a login attempt made while another is in progress for that username gets a 401 saying so", async () => {
+  const fields = { username: "auth-test-busy-user", password: "wrong" };
+  const [first, second] = await Promise.all([
+    postLogin(fields),
+    postLogin(fields),
+  ]);
+  const bodies = [await first.text(), await second.text()];
+
+  expect([first.status, second.status]).toEqual([401, 401]);
+  expect(
+    bodies.filter((b) =>
+      b.includes("Another sign-in is in progress, try again."),
+    ),
+  ).toHaveLength(1);
+});

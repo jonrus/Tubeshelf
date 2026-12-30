@@ -8,7 +8,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
 "item N" below means that item. Every code step includes its tests, and is done only when
 `bun test`, `bun run lint` and `bun check` are clean.
 
-- [ ] 1. Lockout gate (item 1, server side) — in `src/lib/auth.ts`, add a module-level
+- [x] 1. Lockout gate (item 1, server side) — in `src/lib/auth.ts`, add a module-level
   `Set<string>` of usernames being checked and widen `attemptLogin`'s reason to
   `"invalid" | "locked" | "busy"`. After the user lookup and the `locked` check: return
   `busy` if the submitted username is in the set, else add it and remove it in a
