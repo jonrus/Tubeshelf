@@ -120,7 +120,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   in `test/routes/queue.test.ts`: a list with more than one page renders the sentinel with
   its hidden Retry button. — done when: the tests pass.
 
-- [ ] 12. Dependency advisory (item 10) — run `bun audit fix`, then
+- [x] 12. Dependency advisory (item 10) — run `bun audit fix`, then
   `bun install --frozen-lockfile`. — done when: `source-map-js` is 1.2.2 in `bun.lock`,
   `git diff --stat` shows only `bun.lock`, and `bun audit` reports only the `esbuild`
   advisory (accepted; no `overrides`). If it changes or reports anything else, stop and
