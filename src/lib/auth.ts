@@ -245,10 +245,19 @@ export function getSessionFromRequest(
   return findValidSession(token);
 }
 
+// A POST or DELETE URL usually has no GET handler, and an HTMX URL may return a
+// bare fragment, so those come back to the page the user was on instead. Only
+// the path is kept; safeRedirectTarget validates it at login.
 function buildLoginRedirect(c: Context): string {
-  const url = new URL(c.req.url);
-  const currentPath = url.pathname + url.search;
-  return `/login?from=${encodeURIComponent(currentPath)}`;
+  const isHtmx = Boolean(c.req.header("HX-Request"));
+  const isNavigation =
+    !isHtmx && (c.req.method === "GET" || c.req.method === "HEAD");
+  const page = isNavigation
+    ? c.req.url
+    : c.req.header(isHtmx ? "HX-Current-URL" : "Referer");
+  if (!page || !URL.canParse(page)) return "/login";
+  const url = new URL(page);
+  return `/login?from=${encodeURIComponent(url.pathname + url.search)}`;
 }
 
 export const requireAuth: MiddlewareHandler = async (c, next) => {

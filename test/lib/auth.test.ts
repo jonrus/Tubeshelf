@@ -474,3 +474,59 @@ test.each([
 test("safeRedirectTarget returns a local path unchanged", () => {
   expect(safeRedirectTarget("/watched?category=3")).toBe("/watched?category=3");
 });
+
+async function loginRedirectFor(
+  method: string,
+  headers: Record<string, string>,
+): Promise<string | null> {
+  const app = new Hono();
+  app.use("*", requireAuth);
+  app.all("*", (c) => c.text("ok"));
+  const res = await app.request("/videos/1/watched-toggle?from=queue", {
+    method,
+    headers,
+  });
+  const isHtmx = "HX-Request" in headers;
+  expect(res.status).toBe(isHtmx ? 401 : 302);
+  return res.headers.get(isHtmx ? "HX-Redirect" : "Location");
+}
+
+const PAGE_URL = "http://other.example/watched?category=3";
+const PAGE_REDIRECT = `/login?from=${encodeURIComponent("/watched?category=3")}`;
+
+test.each(["POST", "GET"])(
+  "requireAuth returns an HTMX %s to HX-Current-URL",
+  async (method) => {
+    expect(
+      await loginRedirectFor(method, {
+        "HX-Request": "true",
+        "HX-Current-URL": PAGE_URL,
+        Referer: "http://test.local/ignored",
+      }),
+    ).toBe(PAGE_REDIRECT);
+  },
+);
+
+test("requireAuth returns a plain POST to the Referer", async () => {
+  expect(await loginRedirectFor("POST", { Referer: PAGE_URL })).toBe(
+    PAGE_REDIRECT,
+  );
+});
+
+test.each<[string, Record<string, string>]>([
+  ["an HTMX request with no HX-Current-URL", { "HX-Request": "true" }],
+  [
+    "an HTMX request with a garbage HX-Current-URL",
+    { "HX-Request": "true", "HX-Current-URL": "garbage" },
+  ],
+  ["a plain POST with no Referer", {}],
+  ["a plain POST with a garbage Referer", { Referer: "garbage" }],
+])("requireAuth redirects to plain /login for %s", async (_, headers) => {
+  expect(await loginRedirectFor("POST", headers)).toBe("/login");
+});
+
+test("requireAuth keeps the request URL for an ordinary GET", async () => {
+  expect(await loginRedirectFor("GET", { Referer: PAGE_URL })).toBe(
+    `/login?from=${encodeURIComponent("/videos/1/watched-toggle?from=queue")}`,
+  );
+});

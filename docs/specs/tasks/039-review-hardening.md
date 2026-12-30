@@ -47,7 +47,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   `/a\r\nb` give `/queue`; `/watched?category=3` is returned unchanged. — done when: tests
   pass.
 
-- [ ] 5. Return target for state-changing requests (item 4) — rewrite `buildLoginRedirect`
+- [x] 5. Return target for state-changing requests (item 4) — rewrite `buildLoginRedirect`
   (`src/lib/auth.ts`): a GET or HEAD without `HX-Request` keeps using the request URL.
   Otherwise use `pathname + search` of `HX-Current-URL` (when `HX-Request` is set) or
   `Referer` (when not), ignoring the header's host; if the header is missing or
