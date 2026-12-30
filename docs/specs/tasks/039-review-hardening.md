@@ -126,7 +126,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   advisory (accepted; no `overrides`). If it changes or reports anything else, stop and
   tell the user.
 
-- [ ] 13. Pin GitHub Actions (item 11) — replace every `uses: owner/action@vN` in
+- [x] 13. Pin GitHub Actions (item 11) — replace every `uses: owner/action@vN` in
   `.github/workflows/pr.yml` and `release.yml` with `@<full commit SHA> # vX.Y.Z`, the
   current release within that same major. Find the release with
   `gh api repos/<owner>/<repo>/releases` and its commit with
