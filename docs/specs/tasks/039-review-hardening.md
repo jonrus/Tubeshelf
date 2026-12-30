@@ -177,7 +177,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   Results (2026-12-30): the user reported that all checks passed. The dev DB already had
   enough queued videos, so no throwaway rows were added.
 
-- [ ] 16. [push] Final verification, flip spec to implemented, open the PR — run
+- [x] 16. [push] Final verification, flip spec to implemented, open the PR — run
   `bun test`, `bun run lint`, `bun check` and `bun run fallow` clean across the repo; set
   `docs/specs/039-review-hardening.md` frontmatter to `status: implemented`. Draft the PR
   (summary + test plan; note that it contains a migration, so the next release needs a
