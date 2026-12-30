@@ -62,7 +62,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   the security headers, both with a `Content-Length` header and as a streamed body without
   one; a normal login still works. — done when: tests pass.
 
-- [ ] 7. `?from=` prototype keys (item 6) — in `resolveReturnTarget`
+- [x] 7. `?from=` prototype keys (item 6) — in `resolveReturnTarget`
   (`src/routes/queue.tsx`), replace `from in RETURN_VIEWS` with
   `Object.hasOwn(RETURN_VIEWS, from)`. Test in `test/routes/queue.test.ts`:
   `/watching/:id?from=toString`, `=constructor` and `=__proto__` return 200. — done when:

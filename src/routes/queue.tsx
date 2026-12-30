@@ -356,7 +356,7 @@ function resolveReturnTarget(
   category: string | undefined,
 ) {
   const key =
-    from !== undefined && from in RETURN_VIEWS
+    from !== undefined && Object.hasOwn(RETURN_VIEWS, from)
       ? (from as keyof typeof RETURN_VIEWS)
       : "queue";
   const entry = RETURN_VIEWS[key];

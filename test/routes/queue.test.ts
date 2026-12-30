@@ -826,6 +826,20 @@ test("GET /watching/:id 404s for a video whose channel the current user isn't su
   expect(res.status).toBe(404);
 });
 
+test("GET /watching/:id treats an inherited object key in `from` as the queue", async () => {
+  const channel = makeChannel("Watching Page Prototype Key Channel");
+  makeSubscription(channel.id);
+  const video = makeVideo(channel.id, { status: "unwatched" });
+
+  for (const from of ["toString", "constructor", "__proto__"]) {
+    const res = await queueRoute.request(`/watching/${video.id}?from=${from}`, {
+      headers: authHeaders,
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Mark Watched &amp; Return to Queue");
+  }
+});
+
 test("GET /watching/:id shows Mark Watched and the auto-timer element for a non-watched video", async () => {
   const channel = makeChannel("Watching Page Channel");
   makeSubscription(channel.id);
