@@ -39,7 +39,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   Tests in `test/lib/auth.test.ts`: a locked admin is unlocked on both paths. — done when:
   tests pass and both docs say so.
 
-- [ ] 4. Open redirect (item 3) — in `safeRedirectTarget` (`src/lib/auth.ts`), also require
+- [x] 4. Open redirect (item 3) — in `safeRedirectTarget` (`src/lib/auth.ts`), also require
   `from` to start with `/`, not with `//`, and to contain no `/[\x00-\x1f\x7f]/` character
   (add a `biome-ignore` with a reason if lint objects). Keep the origin check and keep
   returning the raw string, never the parsed `pathname`. Tests: `http:evil.example`,

@@ -21,6 +21,7 @@ const {
   purgeIdleSessions,
   requireAuth,
   resolveCookieSecure,
+  safeRedirectTarget,
   setSessionCookie,
 } = await import("../../src/lib/auth");
 
@@ -456,4 +457,20 @@ test("attemptLogin gates unknown usernames too", async () => {
     { ok: false, reason: "invalid" },
     { ok: false, reason: "busy" },
   ]);
+});
+
+test.each([
+  "http:evil.example",
+  "http:/evil.example",
+  "//evil.example",
+  "/\\evil.example",
+  "/\t/evil.example",
+  "/a\nb",
+  "/a\r\nb",
+])("safeRedirectTarget falls back to /queue for %j", (from) => {
+  expect(safeRedirectTarget(from)).toBe("/queue");
+});
+
+test("safeRedirectTarget returns a local path unchanged", () => {
+  expect(safeRedirectTarget("/watched?category=3")).toBe("/watched?category=3");
 });

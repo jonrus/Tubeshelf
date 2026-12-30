@@ -271,7 +271,12 @@ export const requireAuth: MiddlewareHandler = async (c, next) => {
 };
 
 export function safeRedirectTarget(from: string | undefined): string {
-  if (!from) return "/queue";
+  // The origin check alone isn't enough: "http:evil.example" is relative here
+  // but absolute on an https page, and the URL parser strips tabs and newlines
+  // that would make the Location header throw.
+  if (!from?.startsWith("/") || from.startsWith("//")) return "/queue";
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point
+  if (/[\x00-\x1f\x7f]/.test(from)) return "/queue";
   try {
     const resolved = new URL(from, "http://internal.invalid");
     return resolved.origin === "http://internal.invalid" ? from : "/queue";
