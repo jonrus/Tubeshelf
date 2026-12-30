@@ -157,7 +157,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   - (e) 401 with `HX-Redirect: /login?from=%2Fwatched%3Fcategory%3D3`.
   - (f) `from=toString`, `constructor`, `__proto__`: 200 with the video's page.
 
-- [ ] 15. [user] Browser check — Claude first ensures the dev DB has more than 20 unwatched
+- [x] 15. [user] Browser check — Claude first ensures the dev DB has more than 20 unwatched
   videos in the queue (adding marked throwaway rows via a script file if needed) and you
   start `bun run dev` in the editor's devcontainer, then log in at
   `http://localhost:3000/login` as `admin` / `dev-password-change-me`.
@@ -173,6 +173,9 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   queue, not a 404.
   (f) Check a narrow window too: the banner is readable and dismissable.
   — done when: you report all of these as expected. Claude then removes any throwaway rows.
+
+  Results (2026-12-30): the user reported that all checks passed. The dev DB already had
+  enough queued videos, so no throwaway rows were added.
 
 - [ ] 16. [push] Final verification, flip spec to implemented, open the PR — run
   `bun test`, `bun run lint`, `bun check` and `bun run fallow` clean across the repo; set
