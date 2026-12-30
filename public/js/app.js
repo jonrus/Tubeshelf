@@ -47,6 +47,18 @@ for (const img of document.querySelectorAll("img")) {
   }
 }
 
+// htmx events bubble, so this also covers elements swapped in later.
+function setErrorBannerHidden(hidden) {
+  const banner = document.getElementById("error-banner");
+  if (banner) banner.hidden = hidden;
+}
+for (const type of ["htmx:responseError", "htmx:sendError", "htmx:timeout"]) {
+  document.addEventListener(type, () => setErrorBannerHidden(false));
+}
+document
+  .getElementById("error-banner-dismiss")
+  ?.addEventListener("click", () => setErrorBannerHidden(true));
+
 document.addEventListener("submit", (e) => {
   const form = e.target;
   if (!(form instanceof HTMLFormElement)) return;

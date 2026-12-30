@@ -137,6 +137,20 @@ test("layout keeps the desktop sidebar fixed and offsets <main> instead of using
   expect(classOf("main")).toContain("lg:ml-64");
 });
 
+test("layout renders the request error banner hidden", async () => {
+  const res = await queueRoute.request("/queue", { headers: authHeaders });
+  const html = await res.text();
+  const banner = html.match(/<div\b[^>]*id="error-banner"[^>]*>/)?.[0] ?? "";
+  expect(banner).toContain('role="alert"');
+  expect(banner).toMatch(/\shidden(=""|\s|>)/);
+  expect(html).toContain(
+    "Something went wrong. Reload the page and try again.",
+  );
+  expect(html).toMatch(
+    /<button\b[^>]*type="button"[^>]*id="error-banner-dismiss"/,
+  );
+});
+
 test("GET /queue returns unwatched/watching videos for active subscriptions, newest-first by default", async () => {
   const channel = makeChannel("Queue Channel A");
   makeSubscription(channel.id);

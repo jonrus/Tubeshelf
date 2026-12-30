@@ -228,6 +228,23 @@ export const Layout: FC<{
           </nav>
         </aside>
         <main class="min-w-0 p-4 pt-20 lg:ml-64 lg:pt-6">{props.children}</main>
+        <div
+          id="error-banner"
+          role="alert"
+          hidden
+          class="fixed inset-x-4 top-4 z-60 mx-auto flex max-w-lg items-center gap-3 rounded-md border border-border bg-surface-raised px-4 py-3 text-sm text-text shadow-lg"
+        >
+          <p class="flex-1">
+            Something went wrong. Reload the page and try again.
+          </p>
+          <button
+            type="button"
+            id="error-banner-dismiss"
+            class="rounded border border-border px-3 py-1 text-sm hover:bg-surface"
+          >
+            Dismiss
+          </button>
+        </div>
       </body>
     </html>
   );

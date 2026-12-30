@@ -101,7 +101,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   - Continue-watching, watched, ignored (each with and without a cursor) and the
     single-status nav counts: unchanged.
 
-- [ ] 10. HTMX error banner (item 9, "Banner") — in `src/views/layout.tsx`, add a banner
+- [x] 10. HTMX error banner (item 9, "Banner") — in `src/views/layout.tsx`, add a banner
   with `role="alert"`, the `hidden` attribute, `fixed` positioning, a z-index above `z-50`,
   the text "Something went wrong. Reload the page and try again." and a `type="button"`
   Dismiss button. In `public/js/app.js` (delegated or null-guarded), remove `hidden` on
