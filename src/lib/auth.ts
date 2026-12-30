@@ -36,6 +36,9 @@ function verifyPassword(plain: string, hash: string): Promise<boolean> {
   return Bun.password.verify(plain, hash);
 }
 
+// Spread into any update that should also lift a login lockout.
+const CLEARED_LOCKOUT = { failedLoginAttempts: 0, lockedUntil: null };
+
 export async function applyRecoveryPasswordFromEnv(): Promise<void> {
   const recoveryPassword = process.env.AUTH_RECOVERY_PASSWORD;
   if (!recoveryPassword) return;
@@ -49,8 +52,12 @@ export async function applyRecoveryPasswordFromEnv(): Promise<void> {
     admin?.passwordHash &&
     (await verifyPassword(recoveryPassword, admin.passwordHash))
   ) {
-    // Restart with the variable still set: nothing changes, so don't re-salt
-    // the hash or log everyone out on every boot.
+    // Restart with the variable still set: unlock the account, but don't
+    // re-salt the hash or log everyone out on every boot.
+    db.update(users)
+      .set(CLEARED_LOCKOUT)
+      .where(eq(users.username, "admin"))
+      .run();
     logger.warn(
       "AUTH_RECOVERY_PASSWORD is still set and matches the default user's password. Unset this environment variable.",
     );
@@ -62,7 +69,7 @@ export async function applyRecoveryPasswordFromEnv(): Promise<void> {
   const updated = db.transaction((tx) => {
     const rows = tx
       .update(users)
-      .set({ passwordHash })
+      .set({ passwordHash, ...CLEARED_LOCKOUT })
       .where(eq(users.username, "admin"))
       .returning({ id: users.id })
       .all();
@@ -111,24 +118,45 @@ export async function ensureAdminPassword(): Promise<void> {
   );
 }
 
+// Usernames with a password check in progress. Without this, every request that
+// arrives before the fifth failure is recorded would get its password tested.
+const checksInProgress = new Set<string>();
+
+type LoginResult =
+  | { ok: true; userId: number }
+  | { ok: false; reason: "invalid" | "locked" | "busy" };
+
 export async function attemptLogin(
   username: string,
   password: string,
-): Promise<
-  { ok: true; userId: number } | { ok: false; reason: "invalid" | "locked" }
-> {
+): Promise<LoginResult> {
   const user = db
     .select()
     .from(users)
     .where(eq(users.username, username))
     .get();
+  if (user?.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+    return { ok: false, reason: "locked" };
+  }
+
+  // No `await` may come before this `add`, or two requests could both pass.
+  // Unknown usernames are gated too, so "busy" doesn't reveal which exist.
+  if (checksInProgress.has(username)) return { ok: false, reason: "busy" };
+  checksInProgress.add(username);
+  try {
+    return await checkPassword(user, password);
+  } finally {
+    checksInProgress.delete(username);
+  }
+}
+
+async function checkPassword(
+  user: typeof users.$inferSelect | undefined,
+  password: string,
+): Promise<LoginResult> {
   if (!user) {
     await verifyPassword(password, DUMMY_PASSWORD_HASH);
     return { ok: false, reason: "invalid" };
-  }
-
-  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
-    return { ok: false, reason: "locked" };
   }
 
   const passwordOk = user.passwordHash
@@ -136,16 +164,8 @@ export async function attemptLogin(
     : await verifyPassword(password, DUMMY_PASSWORD_HASH).then(() => false);
 
   if (passwordOk) {
-    db.update(users)
-      .set({ failedLoginAttempts: 0, lockedUntil: null })
-      .where(eq(users.id, user.id))
-      .run();
+    db.update(users).set(CLEARED_LOCKOUT).where(eq(users.id, user.id)).run();
     return { ok: true, userId: user.id };
-  }
-
-  const fresh = db.select().from(users).where(eq(users.id, user.id)).get();
-  if (fresh?.lockedUntil && fresh.lockedUntil.getTime() > Date.now()) {
-    return { ok: false, reason: "locked" };
   }
 
   const lockedUntilSeconds = Math.floor(
@@ -225,10 +245,19 @@ export function getSessionFromRequest(
   return findValidSession(token);
 }
 
+// A POST or DELETE URL usually has no GET handler, and an HTMX URL may return a
+// bare fragment, so those come back to the page the user was on instead. Only
+// the path is kept; safeRedirectTarget validates it at login.
 function buildLoginRedirect(c: Context): string {
-  const url = new URL(c.req.url);
-  const currentPath = url.pathname + url.search;
-  return `/login?from=${encodeURIComponent(currentPath)}`;
+  const isHtmx = Boolean(c.req.header("HX-Request"));
+  const isNavigation =
+    !isHtmx && (c.req.method === "GET" || c.req.method === "HEAD");
+  const page = isNavigation
+    ? c.req.url
+    : c.req.header(isHtmx ? "HX-Current-URL" : "Referer");
+  if (!page || !URL.canParse(page)) return "/login";
+  const url = new URL(page);
+  return `/login?from=${encodeURIComponent(url.pathname + url.search)}`;
 }
 
 export const requireAuth: MiddlewareHandler = async (c, next) => {
@@ -251,7 +280,12 @@ export const requireAuth: MiddlewareHandler = async (c, next) => {
 };
 
 export function safeRedirectTarget(from: string | undefined): string {
-  if (!from) return "/queue";
+  // The origin check alone isn't enough: "http:evil.example" is relative here
+  // but absolute on an https page, and the URL parser strips tabs and newlines
+  // that would make the Location header throw.
+  if (!from?.startsWith("/") || from.startsWith("//")) return "/queue";
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point
+  if (/[\x00-\x1f\x7f]/.test(from)) return "/queue";
   try {
     const resolved = new URL(from, "http://internal.invalid");
     return resolved.origin === "http://internal.invalid" ? from : "/queue";

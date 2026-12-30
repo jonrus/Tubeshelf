@@ -131,7 +131,14 @@ test("returns null on network error", async () => {
     new TypeError("network error"),
   );
 
+  warnSpy = spyOn(logger, "warn").mockImplementation(() => {});
+
   expect(await fetchChannelFeed(RSS_URL)).toBeNull();
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy).toHaveBeenCalledWith("Feed request failed", {
+    url: RSS_URL,
+    err: expect.any(TypeError),
+  });
 });
 
 test("returns null on timeout", async () => {
@@ -146,17 +153,26 @@ test("returns null on non-OK response", async () => {
   fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(
     new Response("", { status: 404 }),
   );
+  warnSpy = spyOn(logger, "warn").mockImplementation(() => {});
 
   expect(await fetchChannelFeed(RSS_URL)).toBeNull();
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy).toHaveBeenCalledWith(
+    "Feed request returned an error status",
+    { url: RSS_URL, status: 404 },
+  );
 });
 
 test("returns null when title is missing", async () => {
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><feed></feed>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><feed><id>x</id></feed>`;
   fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(
     new Response(xml, { status: 200 }),
   );
+  warnSpy = spyOn(logger, "warn").mockImplementation(() => {});
 
   expect(await fetchChannelFeed(RSS_URL)).toBeNull();
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy).toHaveBeenCalledWith("Feed has no title", { url: RSS_URL });
 });
 
 test("returns null (no throw) on a non-XML body", async () => {

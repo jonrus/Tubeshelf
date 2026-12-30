@@ -84,6 +84,17 @@ test("GET /login renders autocomplete hints and required on both inputs", async 
   expect(passwordInput).toMatch(/\brequired\b/);
 });
 
+test("GET /login guards the form against a double submit", async () => {
+  const res = await authRoute.request("/login");
+  const html = await res.text();
+
+  expect(html.match(/<form[^>]*action="\/login"[^>]*>/)?.[0]).toContain(
+    "data-disable-on-submit",
+  );
+  expect(html).toMatch(/<script src="\/js\/app\.js" defer[^>]*>/);
+  expect(html).toMatch(/<script src="\/js\/pageshow-reload\.js" defer[^>]*>/);
+});
+
 test("a successful login redirects to a validated `from`, falling back to /queue when from is absent or fails the open-redirect guard", async () => {
   const validFromRes = await postLogin({
     username: "admin",
@@ -317,4 +328,20 @@ test("an unauthenticated GET to a gated route redirects to /login", async () => 
   const res = await queueRoute.request("/queue");
   expect(res.status).toBe(302);
   expect(res.headers.get("location")).toBe("/login?from=%2Fqueue");
+});
+
+test("a login attempt made while another is in progress for that username gets a 401 saying so", async () => {
+  const fields = { username: "auth-test-busy-user", password: "wrong" };
+  const [first, second] = await Promise.all([
+    postLogin(fields),
+    postLogin(fields),
+  ]);
+  const bodies = [await first.text(), await second.text()];
+
+  expect([first.status, second.status]).toEqual([401, 401]);
+  expect(
+    bodies.filter((b) =>
+      b.includes("Another sign-in is in progress, try again."),
+    ),
+  ).toHaveLength(1);
 });

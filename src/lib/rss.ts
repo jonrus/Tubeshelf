@@ -80,7 +80,10 @@ async function readCappedBody(
     warnTooLarge();
     return null;
   }
-  if (!res.body) return null;
+  if (!res.body) {
+    logger.warn("Feed response has no body", { url: rssUrl });
+    return null;
+  }
 
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -115,10 +118,18 @@ async function fetchFeedXml(rssUrl: string): Promise<string | null> {
     const res = await fetch(rssUrl, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      logger.warn("Feed request returned an error status", {
+        url: rssUrl,
+        status: res.status,
+      });
+      return null;
+    }
     return await readCappedBody(res, rssUrl);
-  } catch {
-    return null; // network error, timeout, or read error mid-stream
+  } catch (err) {
+    // network error, timeout, or read error mid-stream
+    logger.warn("Feed request failed", { url: rssUrl, err });
+    return null;
   }
 }
 
@@ -172,10 +183,16 @@ export async function fetchChannelFeed(
     return null;
   }
   const feed = parsed.feed;
-  if (typeof feed !== "object" || feed === null) return null;
+  if (typeof feed !== "object" || feed === null) {
+    logger.warn("Document is not a feed", { url: rssUrl });
+    return null;
+  }
 
   const title = feed.title;
-  if (typeof title !== "string" || title.length === 0) return null;
+  if (typeof title !== "string" || title.length === 0) {
+    logger.warn("Feed has no title", { url: rssUrl });
+    return null;
+  }
 
   return { title, entries: parseEntries(feed.entry, title, rssUrl) };
 }

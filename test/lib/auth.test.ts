@@ -21,6 +21,7 @@ const {
   purgeIdleSessions,
   requireAuth,
   resolveCookieSecure,
+  safeRedirectTarget,
   setSessionCookie,
 } = await import("../../src/lib/auth");
 
@@ -219,6 +220,35 @@ test("recovery keeps the hash and sessions when the env password already verifie
   expect(result.kept).toBe(1);
 });
 
+test.each([
+  ["the env password already verifies", "recovery-pw"],
+  ["the stored hash differs", "some-other-password"],
+])("recovery unlocks a locked admin when %s", async (_, storedPassword) => {
+  const lockout = {
+    failedLoginAttempts: users.failedLoginAttempts,
+    lockedUntil: users.lockedUntil,
+  };
+  db.update(users)
+    .set({
+      failedLoginAttempts: 3,
+      lockedUntil: new Date(Date.now() + 15 * 60 * 1000),
+    })
+    .where(eq(users.username, "admin"))
+    .run();
+  try {
+    await recoveryScenario(await hashPassword(storedPassword), "recovery-pw");
+
+    expect(
+      db.select(lockout).from(users).where(eq(users.username, "admin")).get(),
+    ).toEqual({ failedLoginAttempts: 0, lockedUntil: null });
+  } finally {
+    db.update(users)
+      .set({ failedLoginAttempts: 0, lockedUntil: null })
+      .where(eq(users.username, "admin"))
+      .run();
+  }
+});
+
 test("recovery with no admin row neither updates nor purges", async () => {
   db.delete(sessions).run();
   createSession(adminId());
@@ -363,4 +393,140 @@ test('attemptLogin reports reason "invalid" for unknown users and wrong password
     ok: false,
     reason: "locked",
   });
+});
+
+async function gateUser(username: string, password: string): Promise<void> {
+  db.insert(users)
+    .values({ username, passwordHash: await hashPassword(password) })
+    .run();
+}
+
+test("attemptLogin evaluates only one of many concurrent attempts for a username; the rest are busy", async () => {
+  const username = "gate-concurrent-user";
+  const password = "gate-concurrent-password";
+  await gateUser(username, password);
+  const verifySpy = spyOn(Bun.password, "verify");
+  try {
+    const guesses = [...Array(20).fill("wrong"), password];
+    const results = await Promise.all(
+      guesses.map((guess) => attemptLogin(username, guess)),
+    );
+
+    expect(verifySpy).toHaveBeenCalledTimes(1);
+    expect(results[0]).toEqual({ ok: false, reason: "invalid" });
+    for (const result of results.slice(1)) {
+      expect(result).toEqual({ ok: false, reason: "busy" });
+    }
+  } finally {
+    verifySpy.mockRestore();
+  }
+});
+
+test("attemptLogin releases the gate after a success, a failure and a thrown verify", async () => {
+  const username = "gate-release-user";
+  const password = "gate-release-password";
+  await gateUser(username, password);
+
+  expect((await attemptLogin(username, password)).ok).toBe(true);
+  expect(await attemptLogin(username, "wrong")).toEqual({
+    ok: false,
+    reason: "invalid",
+  });
+
+  const verifySpy = spyOn(Bun.password, "verify").mockImplementation(() =>
+    Promise.reject(new Error("verify failed")),
+  );
+  try {
+    await expect(attemptLogin(username, password)).rejects.toThrow(
+      "verify failed",
+    );
+  } finally {
+    verifySpy.mockRestore();
+  }
+
+  expect((await attemptLogin(username, password)).ok).toBe(true);
+});
+
+test("attemptLogin gates unknown usernames too", async () => {
+  const results = await Promise.all([
+    attemptLogin("gate-unknown-user", "a"),
+    attemptLogin("gate-unknown-user", "b"),
+  ]);
+
+  expect(results).toEqual([
+    { ok: false, reason: "invalid" },
+    { ok: false, reason: "busy" },
+  ]);
+});
+
+test.each([
+  "http:evil.example",
+  "http:/evil.example",
+  "//evil.example",
+  "/\\evil.example",
+  "/\t/evil.example",
+  "/a\nb",
+  "/a\r\nb",
+])("safeRedirectTarget falls back to /queue for %j", (from) => {
+  expect(safeRedirectTarget(from)).toBe("/queue");
+});
+
+test("safeRedirectTarget returns a local path unchanged", () => {
+  expect(safeRedirectTarget("/watched?category=3")).toBe("/watched?category=3");
+});
+
+async function loginRedirectFor(
+  method: string,
+  headers: Record<string, string>,
+): Promise<string | null> {
+  const app = new Hono();
+  app.use("*", requireAuth);
+  app.all("*", (c) => c.text("ok"));
+  const res = await app.request("/videos/1/watched-toggle?from=queue", {
+    method,
+    headers,
+  });
+  const isHtmx = "HX-Request" in headers;
+  expect(res.status).toBe(isHtmx ? 401 : 302);
+  return res.headers.get(isHtmx ? "HX-Redirect" : "Location");
+}
+
+const PAGE_URL = "http://other.example/watched?category=3";
+const PAGE_REDIRECT = `/login?from=${encodeURIComponent("/watched?category=3")}`;
+
+test.each(["POST", "GET"])(
+  "requireAuth returns an HTMX %s to HX-Current-URL",
+  async (method) => {
+    expect(
+      await loginRedirectFor(method, {
+        "HX-Request": "true",
+        "HX-Current-URL": PAGE_URL,
+        Referer: "http://test.local/ignored",
+      }),
+    ).toBe(PAGE_REDIRECT);
+  },
+);
+
+test("requireAuth returns a plain POST to the Referer", async () => {
+  expect(await loginRedirectFor("POST", { Referer: PAGE_URL })).toBe(
+    PAGE_REDIRECT,
+  );
+});
+
+test.each<[string, Record<string, string>]>([
+  ["an HTMX request with no HX-Current-URL", { "HX-Request": "true" }],
+  [
+    "an HTMX request with a garbage HX-Current-URL",
+    { "HX-Request": "true", "HX-Current-URL": "garbage" },
+  ],
+  ["a plain POST with no Referer", {}],
+  ["a plain POST with a garbage Referer", { Referer: "garbage" }],
+])("requireAuth redirects to plain /login for %s", async (_, headers) => {
+  expect(await loginRedirectFor("POST", headers)).toBe("/login");
+});
+
+test("requireAuth keeps the request URL for an ordinary GET", async () => {
+  expect(await loginRedirectFor("GET", { Referer: PAGE_URL })).toBe(
+    `/login?from=${encodeURIComponent("/videos/1/watched-toggle?from=queue")}`,
+  );
 });

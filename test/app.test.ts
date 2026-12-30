@@ -17,6 +17,7 @@ const {
   youtubeChannels,
 } = await import("../src/db/schema");
 const { eq } = await import("drizzle-orm");
+const { hashPassword } = await import("../src/lib/auth");
 const { buildApp } = await import("../src/app");
 
 migrate(db, { migrationsFolder: "./drizzle" });
@@ -113,6 +114,51 @@ test("security headers are present on a 500 from onError", async () => {
   });
   expect(res.status).toBe(500);
   expectSecurityHeaders(res);
+});
+
+function postLogin(body: string | ReadableStream, headers = {}) {
+  return app.request("/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Origin: "http://test.local",
+      ...headers,
+    },
+    body,
+  });
+}
+
+const OVERSIZED_BODY = `username=admin&password=${"a".repeat(64 * 1024)}`;
+
+test("an oversized POST /login with a Content-Length header returns 413 with security headers", async () => {
+  const res = await postLogin(OVERSIZED_BODY, {
+    "Content-Length": String(OVERSIZED_BODY.length),
+  });
+  expect(res.status).toBe(413);
+  expectSecurityHeaders(res);
+});
+
+test("an oversized streamed POST /login without Content-Length returns 413 with security headers", async () => {
+  const res = await postLogin(new Blob([OVERSIZED_BODY]).stream());
+  expect(res.status).toBe(413);
+  expectSecurityHeaders(res);
+});
+
+test("a normal login still works through the body limit", async () => {
+  db.update(users)
+    .set({ passwordHash: await hashPassword("body-limit-password") })
+    .where(eq(users.username, "admin"))
+    .run();
+  const body = "username=admin&password=body-limit-password";
+
+  // Both of bodyLimit's paths: trusting Content-Length, and re-reading a stream.
+  for (const res of [
+    await postLogin(body, { "Content-Length": String(body.length) }),
+    await postLogin(new Blob([body]).stream()),
+  ]) {
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/queue");
+  }
 });
 
 test("pages and HTMX partials contain no inline script, style, handler, or style attribute", async () => {

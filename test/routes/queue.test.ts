@@ -137,6 +137,20 @@ test("layout keeps the desktop sidebar fixed and offsets <main> instead of using
   expect(classOf("main")).toContain("lg:ml-64");
 });
 
+test("layout renders the request error banner hidden", async () => {
+  const res = await queueRoute.request("/queue", { headers: authHeaders });
+  const html = await res.text();
+  const banner = html.match(/<div\b[^>]*id="error-banner"[^>]*>/)?.[0] ?? "";
+  expect(banner).toContain('role="alert"');
+  expect(banner).toMatch(/\shidden(=""|\s|>)/);
+  expect(html).toContain(
+    "Something went wrong. Reload the page and try again.",
+  );
+  expect(html).toMatch(
+    /<button\b[^>]*type="button"[^>]*id="error-banner-dismiss"/,
+  );
+});
+
 test("GET /queue returns unwatched/watching videos for active subscriptions, newest-first by default", async () => {
   const channel = makeChannel("Queue Channel A");
   makeSubscription(channel.id);
@@ -306,6 +320,16 @@ test("GET /watched paginates: first page returns exactly PAGE_SIZE cards plus a 
     throw new Error("expected a load-more sentinel in the first page");
   }
   const sentinelHref = rawSentinelHref.replace(/&amp;/g, "&");
+
+  expect(firstHtml).toMatch(/<div data-load-more[^>]* hx-trigger="revealed"/);
+  expect(firstHtml).toContain("<span data-load-more-text");
+  const retry = firstHtml.match(/<button[^>]*>\s*Retry\s*<\/button>/)?.[0];
+  expect(retry).toContain('type="button"');
+  expect(retry).toMatch(/ hidden(=""|[ >])/);
+  expect(retry).toContain(`hx-get="${rawSentinelHref}"`);
+  expect(retry).toContain('hx-target="closest [data-load-more]"');
+  expect(retry).toContain('hx-swap="outerHTML"');
+  expect(retry).toContain('hx-disabled-elt="this"');
 
   const secondRes = await queueRoute.request(sentinelHref, {
     headers: authHeaders,
@@ -824,6 +848,20 @@ test("GET /watching/:id 404s for a video whose channel the current user isn't su
     headers: authHeaders,
   });
   expect(res.status).toBe(404);
+});
+
+test("GET /watching/:id treats an inherited object key in `from` as the queue", async () => {
+  const channel = makeChannel("Watching Page Prototype Key Channel");
+  makeSubscription(channel.id);
+  const video = makeVideo(channel.id, { status: "unwatched" });
+
+  for (const from of ["toString", "constructor", "__proto__"]) {
+    const res = await queueRoute.request(`/watching/${video.id}?from=${from}`, {
+      headers: authHeaders,
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Mark Watched &amp; Return to Queue");
+  }
 });
 
 test("GET /watching/:id shows Mark Watched and the auto-timer element for a non-watched video", async () => {
