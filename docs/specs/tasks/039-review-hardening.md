@@ -68,7 +68,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   `/watching/:id?from=toString`, `=constructor` and `=__proto__` return 200. — done when:
   tests pass.
 
-- [ ] 8. Log feed failures (item 7) — in `src/lib/rss.ts`, every path where
+- [x] 8. Log feed failures (item 7) — in `src/lib/rss.ts`, every path where
   `fetchChannelFeed` returns null logs exactly one `logger.warn` with the URL: non-2xx
   (include status), network error / timeout / mid-stream read error (include `err`),
   `!res.body` in `readCappedBody`, no `feed` element, and missing or empty title. Leave the
