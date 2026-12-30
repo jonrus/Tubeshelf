@@ -1,5 +1,6 @@
 import { serveStatic } from "@hono/bun";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { logger } from "./lib/logger";
@@ -41,6 +42,8 @@ export function buildApp(): Hono {
       strictTransportSecurity: false,
     }),
   );
+  // Every form in the app is a few short fields.
+  app.use("*", bodyLimit({ maxSize: 64 * 1024 }));
   app.use("/css/*", serveStatic({ root: "./public" }));
   app.use("/js/*", serveStatic({ root: "./public" }));
   app.use("/icons/*", serveStatic({ root: "./public" }));

@@ -56,7 +56,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   `HX-Current-URL`; a plain POST uses `Referer`; both give `/login` with the header absent
   or garbage; an ordinary GET is unchanged. — done when: tests pass.
 
-- [ ] 6. Request body limit (item 5) — in `src/app.ts`, add `bodyLimit` from
+- [x] 6. Request body limit (item 5) — in `src/app.ts`, add `bodyLimit` from
   `hono/body-limit` with `maxSize: 64 * 1024`, directly after `secureHeaders`. Tests in
   `test/app.test.ts`: an oversized `POST /login` (with a trusted `Origin`) returns 413 with
   the security headers, both with a `Content-Length` header and as a streamed body without
