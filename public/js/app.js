@@ -1,5 +1,5 @@
-// Loaded by Layout (`<script src="/js/app.js" defer>`). Everything here is
-// delegated or null-guarded so one missing element can't kill the other
+// Loaded by Layout and LoginPage (`<script src="/js/app.js" defer>`).
+// Everything here is delegated or null-guarded so one missing element can't kill the other
 // handlers. No inline scripts/handlers exist anywhere (strict CSP).
 
 function handleWatchLinkClick(e) {

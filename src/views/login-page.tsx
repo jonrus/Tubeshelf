@@ -34,6 +34,8 @@ export const LoginPage: FC<{
         />
         <link rel="manifest" href="/manifest.json" />
         <link rel="stylesheet" href="/css/tailwind.css" />
+        <script src="/js/app.js" defer />
+        <script src="/js/pageshow-reload.js" defer />
       </head>
       <body class="flex min-h-screen items-center justify-center bg-bg text-text">
         <div class="w-full max-w-sm rounded-lg border border-border bg-surface p-6">
@@ -41,7 +43,12 @@ export const LoginPage: FC<{
           {props.error ? (
             <p class="mb-4 text-sm text-danger">{props.error}</p>
           ) : null}
-          <form method="post" action="/login" class="flex flex-col gap-3">
+          <form
+            method="post"
+            action="/login"
+            class="flex flex-col gap-3"
+            data-disable-on-submit
+          >
             <input type="hidden" name="from" value={props.from ?? ""} />
             <label class="flex flex-col gap-1 text-sm text-text-muted">
               Username

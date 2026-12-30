@@ -22,7 +22,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   route test in `test/routes/auth.test.ts` for the message. — done when: those tests and
   the existing lockout tests pass.
 
-- [ ] 2. Login form double-submit guard (item 1, last bullet) — in
+- [x] 2. Login form double-submit guard (item 1, last bullet) — in
   `src/views/login-page.tsx`, add `data-disable-on-submit` to the form and load
   `/js/app.js` and `/js/pageshow-reload.js` with `defer`. Update the "Watching page only"
   comment in `public/js/pageshow-reload.js` and the "Loaded by Layout" comment in

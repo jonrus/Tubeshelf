@@ -84,6 +84,17 @@ test("GET /login renders autocomplete hints and required on both inputs", async 
   expect(passwordInput).toMatch(/\brequired\b/);
 });
 
+test("GET /login guards the form against a double submit", async () => {
+  const res = await authRoute.request("/login");
+  const html = await res.text();
+
+  expect(html.match(/<form[^>]*action="\/login"[^>]*>/)?.[0]).toContain(
+    "data-disable-on-submit",
+  );
+  expect(html).toMatch(/<script src="\/js\/app\.js" defer[^>]*>/);
+  expect(html).toMatch(/<script src="\/js\/pageshow-reload\.js" defer[^>]*>/);
+});
+
 test("a successful login redirects to a validated `from`, falling back to /queue when from is absent or fails the open-redirect guard", async () => {
   const validFromRes = await postLogin({
     username: "admin",
