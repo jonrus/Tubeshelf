@@ -219,6 +219,35 @@ test("recovery keeps the hash and sessions when the env password already verifie
   expect(result.kept).toBe(1);
 });
 
+test.each([
+  ["the env password already verifies", "recovery-pw"],
+  ["the stored hash differs", "some-other-password"],
+])("recovery unlocks a locked admin when %s", async (_, storedPassword) => {
+  const lockout = {
+    failedLoginAttempts: users.failedLoginAttempts,
+    lockedUntil: users.lockedUntil,
+  };
+  db.update(users)
+    .set({
+      failedLoginAttempts: 3,
+      lockedUntil: new Date(Date.now() + 15 * 60 * 1000),
+    })
+    .where(eq(users.username, "admin"))
+    .run();
+  try {
+    await recoveryScenario(await hashPassword(storedPassword), "recovery-pw");
+
+    expect(
+      db.select(lockout).from(users).where(eq(users.username, "admin")).get(),
+    ).toEqual({ failedLoginAttempts: 0, lockedUntil: null });
+  } finally {
+    db.update(users)
+      .set({ failedLoginAttempts: 0, lockedUntil: null })
+      .where(eq(users.username, "admin"))
+      .run();
+  }
+});
+
 test("recovery with no admin row neither updates nor purges", async () => {
   db.delete(sessions).run();
   createSession(adminId());

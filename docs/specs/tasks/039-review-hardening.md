@@ -30,7 +30,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   attribute and both script tags. — done when: the test passes, including the existing
   no-inline-script test in `test/app.test.ts`.
 
-- [ ] 3. Recovery restart clears the lockout (item 2) — in
+- [x] 3. Recovery restart clears the lockout (item 2) — in
   `applyRecoveryPasswordFromEnv` (`src/lib/auth.ts`), reset `failedLoginAttempts` to 0 and
   `lockedUntil` to null on the hash-changing path and on the "already matches" early
   return (which must still leave the hash and sessions alone). In `docs/DEPLOYMENT.md`

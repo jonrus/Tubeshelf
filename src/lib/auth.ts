@@ -36,6 +36,9 @@ function verifyPassword(plain: string, hash: string): Promise<boolean> {
   return Bun.password.verify(plain, hash);
 }
 
+// Spread into any update that should also lift a login lockout.
+const CLEARED_LOCKOUT = { failedLoginAttempts: 0, lockedUntil: null };
+
 export async function applyRecoveryPasswordFromEnv(): Promise<void> {
   const recoveryPassword = process.env.AUTH_RECOVERY_PASSWORD;
   if (!recoveryPassword) return;
@@ -49,8 +52,12 @@ export async function applyRecoveryPasswordFromEnv(): Promise<void> {
     admin?.passwordHash &&
     (await verifyPassword(recoveryPassword, admin.passwordHash))
   ) {
-    // Restart with the variable still set: nothing changes, so don't re-salt
-    // the hash or log everyone out on every boot.
+    // Restart with the variable still set: unlock the account, but don't
+    // re-salt the hash or log everyone out on every boot.
+    db.update(users)
+      .set(CLEARED_LOCKOUT)
+      .where(eq(users.username, "admin"))
+      .run();
     logger.warn(
       "AUTH_RECOVERY_PASSWORD is still set and matches the default user's password. Unset this environment variable.",
     );
@@ -62,7 +69,7 @@ export async function applyRecoveryPasswordFromEnv(): Promise<void> {
   const updated = db.transaction((tx) => {
     const rows = tx
       .update(users)
-      .set({ passwordHash })
+      .set({ passwordHash, ...CLEARED_LOCKOUT })
       .where(eq(users.username, "admin"))
       .returning({ id: users.id })
       .all();
@@ -157,10 +164,7 @@ async function checkPassword(
     : await verifyPassword(password, DUMMY_PASSWORD_HASH).then(() => false);
 
   if (passwordOk) {
-    db.update(users)
-      .set({ failedLoginAttempts: 0, lockedUntil: null })
-      .where(eq(users.id, user.id))
-      .run();
+    db.update(users).set(CLEARED_LOCKOUT).where(eq(users.id, user.id)).run();
     return { ok: true, userId: user.id };
   }
 

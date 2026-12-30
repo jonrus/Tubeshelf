@@ -71,6 +71,9 @@ or replace a generated or lost one:
 3. Log in as `admin` with that password.
 4. Remove `AUTH_RECOVERY_PASSWORD` from `.env` and restart the container.
 
+Restarting with the variable set also unlocks an account that is locked after too many failed
+logins, even if the password is unchanged.
+
 Step 4 matters: leaving the variable set keeps the password in plaintext in `.env` and logs
 a warning on every boot.
 
