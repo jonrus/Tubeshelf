@@ -134,7 +134,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   rename jobs or change majors. — done when: every `uses:` line has a 40-character SHA and
   a version comment, each SHA matches its tag, and both files still parse as YAML.
 
-- [ ] 14. Manual verification, Claude performs directly — in the devcontainer, run the dev
+- [x] 14. Manual verification, Claude performs directly — in the devcontainer, run the dev
   server against a throwaway DB (`DB_FILE_NAME` under `/tmp`; leave the dev DB alone) and
   check with `curl`: (a) parallel wrong-password `POST /login` requests give one "Invalid
   username or password." and "Another sign-in is in progress" for the rest; (b) after five
@@ -145,6 +145,17 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   a session, `/watching/<id>?from=toString` is 200. POSTs need
   `Origin: http://localhost:3000`. Stop the server by PID and delete temp files. — done
   when: all match, with results noted here.
+
+  Results (2026-12-30, dev server on a throwaway DB under `/tmp`, all matched):
+  - (a) 10 parallel wrong passwords: all 401; 1 "Invalid username or password.", 9 "Another
+    sign-in is in progress, try again."; one failure counted.
+  - (b) Five sequential failures set `locked_until`, and the correct password was then
+    refused. Restarting with `AUTH_RECOVERY_PASSWORD` cleared the lock and allowed login,
+    on both the hash-changing and the already-matches path.
+  - (c) A 70,024-byte body: 413.
+  - (d) `from=http:evil.example`: 302 to `/queue`.
+  - (e) 401 with `HX-Redirect: /login?from=%2Fwatched%3Fcategory%3D3`.
+  - (f) `from=toString`, `constructor`, `__proto__`: 200 with the video's page.
 
 - [ ] 15. [user] Browser check — Claude first ensures the dev DB has more than 20 unwatched
   videos in the queue (adding marked throwaway rows via a script file if needed) and you
