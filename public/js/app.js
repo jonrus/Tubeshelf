@@ -52,9 +52,24 @@ function setErrorBannerHidden(hidden) {
   const banner = document.getElementById("error-banner");
   if (banner) banner.hidden = hidden;
 }
-for (const type of ["htmx:responseError", "htmx:sendError", "htmx:timeout"]) {
-  document.addEventListener(type, () => setErrorBannerHidden(false));
+// A failed endless-scroll load offers Retry in place of the banner.
+function setLoadMoreFailed(sentinel, failed) {
+  const text = sentinel.querySelector("[data-load-more-text]");
+  const button = sentinel.querySelector("button");
+  if (text) text.hidden = failed;
+  if (button) button.hidden = !failed;
 }
+for (const type of ["htmx:responseError", "htmx:sendError", "htmx:timeout"]) {
+  document.addEventListener(type, (e) => {
+    const sentinel = e.target.closest("[data-load-more]");
+    if (sentinel) setLoadMoreFailed(sentinel, true);
+    else setErrorBannerHidden(false);
+  });
+}
+document.addEventListener("htmx:beforeRequest", (e) => {
+  const sentinel = e.target.closest("[data-load-more]");
+  if (sentinel) setLoadMoreFailed(sentinel, false);
+});
 document
   .getElementById("error-banner-dismiss")
   ?.addEventListener("click", () => setErrorBannerHidden(true));

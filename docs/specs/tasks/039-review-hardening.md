@@ -109,7 +109,7 @@ All commands run via `devcontainer exec` (see CLAUDE.md); run
   No inline scripts or styles. Test: a rendered page contains the hidden banner. — done
   when: the test and the no-inline test pass.
 
-- [ ] 11. Scroll loader Retry (item 9, "Scroll loader"; needs step 10) — in
+- [x] 11. Scroll loader Retry (item 9, "Scroll loader"; needs step 10) — in
   `LoadMoreSentinel` (`src/views/queue-list.tsx`), add `data-load-more` to the div, put
   "Loading more…" in its own element, and add a `hidden` `type="button"` **Retry** button
   with `hx-get` (same URL), `hx-target="closest [data-load-more]"`, `hx-swap="outerHTML"`

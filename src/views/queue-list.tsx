@@ -133,9 +133,28 @@ const THUMBNAIL_IMG_CLASS = "h-full w-full object-cover";
 const CARD_CLASS =
   "flex flex-col rounded-lg border border-border bg-surface overflow-hidden";
 
+// The Retry button is revealed by public/js/app.js when a load fails; `revealed` only
+// fires once, so the div can't re-request by itself.
 const LoadMoreSentinel: FC<{ href: string }> = ({ href }) => (
-  <div hx-get={href} hx-trigger="revealed" hx-target="this" hx-swap="outerHTML">
-    Loading more…
+  <div
+    data-load-more
+    hx-get={href}
+    hx-trigger="revealed"
+    hx-target="this"
+    hx-swap="outerHTML"
+  >
+    <span data-load-more-text>Loading more…</span>
+    <button
+      type="button"
+      hidden
+      hx-get={href}
+      hx-target="closest [data-load-more]"
+      hx-swap="outerHTML"
+      hx-disabled-elt="this"
+      class="rounded border border-border px-3 py-1 text-sm hover:bg-surface-raised"
+    >
+      Retry
+    </button>
   </div>
 );
 

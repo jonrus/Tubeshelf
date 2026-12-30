@@ -321,6 +321,16 @@ test("GET /watched paginates: first page returns exactly PAGE_SIZE cards plus a 
   }
   const sentinelHref = rawSentinelHref.replace(/&amp;/g, "&");
 
+  expect(firstHtml).toMatch(/<div data-load-more[^>]* hx-trigger="revealed"/);
+  expect(firstHtml).toContain("<span data-load-more-text");
+  const retry = firstHtml.match(/<button[^>]*>\s*Retry\s*<\/button>/)?.[0];
+  expect(retry).toContain('type="button"');
+  expect(retry).toMatch(/ hidden(=""|[ >])/);
+  expect(retry).toContain(`hx-get="${rawSentinelHref}"`);
+  expect(retry).toContain('hx-target="closest [data-load-more]"');
+  expect(retry).toContain('hx-swap="outerHTML"');
+  expect(retry).toContain('hx-disabled-elt="this"');
+
   const secondRes = await queueRoute.request(sentinelHref, {
     headers: authHeaders,
   });
